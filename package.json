@@ -36,11 +36,11 @@
 	},
 	"devDependencies": {
 		"@effected/plugin": "catalog:effected",
-		"@okfit/plugin": "^0.6.1",
-		"@savvy-web/silk": "^5.1.12",
-		"@vitest-agent/plugin": "^6.2.3",
+		"@okfit/plugin": "catalog:okfit",
+		"@savvy-web/silk": "catalog:silk",
+		"@vitest-agent/plugin": "catalog:vitest-agent",
 		"reposets": "workspace:*",
-		"tsx": "catalog:effected:build"
+		"tsx": "catalog:effected"
 	},
 	"engines": {
 		"node": ">=24.11.0"

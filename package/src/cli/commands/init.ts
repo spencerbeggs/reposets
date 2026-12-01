@@ -231,31 +231,45 @@ export const initHandler = (project: boolean | undefined) =>
 			Effect.map((info) => info.type === "SymbolicLink"),
 			Effect.orElseSucceed(() => false),
 		);
-		const existing = linked
-			? undefined
-			: yield* fs.readFileString(gitignorePath).pipe(Effect.orElseSucceed(() => undefined));
+		// A cheap first look so a `.gitignore` that already names the file is not
+		// rewritten at all; the update below decides again from what it reads.
+		const listed =
+			!linked &&
+			(yield* fs.readFileString(gitignorePath).pipe(
+				Effect.map((text) => text.includes(CREDENTIALS_FILENAME)),
+				Effect.orElseSucceed(() => false),
+			));
 
 		if (linked) {
 			yield* CliMessage.warning(
 				`${gitignorePath} is a symbolic link, so ${CREDENTIALS_FILENAME} was not added to it; add it yourself`,
 			);
-		} else if (existing === undefined) {
-			const written = yield* AtomicFile.write(gitignorePath, `${CREDENTIALS_FILENAME}\n`, { links: "replace" }).pipe(
-				Effect.option,
-			);
-			yield* written._tag === "Some"
-				? CliMessage.success(`Created .gitignore with ${CREDENTIALS_FILENAME}`)
-				: failed(gitignorePath);
-		} else if (!existing.includes(CREDENTIALS_FILENAME)) {
-			const separator = existing.endsWith("\n") ? "" : "\n";
+		} else if (!listed) {
 			// The one file here that is rewritten rather than created, and it is the
-			// user's: atomic, a crash leaves the old contents or the new, whole.
-			const written = yield* AtomicFile.write(gitignorePath, `${existing}${separator}${CREDENTIALS_FILENAME}\n`, {
-				links: "replace",
-			}).pipe(Effect.option);
-			yield* written._tag === "Some"
-				? CliMessage.success(`Added ${CREDENTIALS_FILENAME} to .gitignore`)
-				: failed(gitignorePath);
+			// user's: a locked read-modify-write, so a second run or another tool
+			// editing it at the same moment cannot lose either edit, and atomic, so a
+			// crash leaves the old contents or the new, whole. A file that cannot be
+			// read fails the update rather than being replaced by one line.
+			let created = false;
+			const written = yield* AtomicFile.update(
+				gitignorePath,
+				(text) =>
+					Effect.sync(() => {
+						if (Option.isNone(text)) {
+							created = true;
+							return `${CREDENTIALS_FILENAME}\n`;
+						}
+						if (text.value.includes(CREDENTIALS_FILENAME)) return text.value;
+						const separator = text.value.endsWith("\n") ? "" : "\n";
+						return `${text.value}${separator}${CREDENTIALS_FILENAME}\n`;
+					}),
+				{ mayCreate: true },
+			).pipe(Effect.option);
+			yield* written._tag === "None"
+				? failed(gitignorePath)
+				: created
+					? CliMessage.success(`Created .gitignore with ${CREDENTIALS_FILENAME}`)
+					: CliMessage.success(`Added ${CREDENTIALS_FILENAME} to .gitignore`);
 		}
 
 		// Guidance about what to do next, not a record of what was done — so it

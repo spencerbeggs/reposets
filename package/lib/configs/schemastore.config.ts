@@ -18,9 +18,9 @@
  * filtered to the package. The served path therefore no longer follows the
  * package's location in the workspace.
  *
- * `published: true` from day one: `init` stamps these URLs into every config it
- * writes, so editors depend on them from the release that introduces them. The
- * drift policy is the default `semantic` — an annotation-only edit (a
+ * Both entries take the default `semantic` drift rules from day one: `init`
+ * stamps these URLs into every config it writes, so editors depend on them
+ * from the release that introduces them. Under `semantic` an annotation-only edit (a
  * description, an `x-taplo`/`x-tombi-` hint) regenerates in place, while a
  * contract change is refused with a `DRIFT contract` line. Answer one by
  * appending a new label to the hosts' `versions` in `src/schemas/hosted.ts`, never by forcing.
@@ -61,7 +61,6 @@ export default defineSchemastore({
 		[configSchemaHost.name]: {
 			schema: ConfigSchema,
 			hosted: configSchemaHost,
-			published: true,
 			catalog: {
 				name: "reposets.config.toml",
 				description: "Configuration for the reposets CLI tool for syncing GitHub repository settings",
@@ -71,7 +70,6 @@ export default defineSchemastore({
 		[credentialsSchemaHost.name]: {
 			schema: CredentialsSchema,
 			hosted: credentialsSchemaHost,
-			published: true,
 			catalog: {
 				name: "reposets.credentials.toml",
 				description: "Authentication profiles for the reposets CLI tool",

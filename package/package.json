@@ -65,16 +65,16 @@
 		"@effected/yaml": "catalog:effected:exact",
 		"blakejs": "^1.2.1",
 		"effect": "catalog:effected:exact",
-		"ink": "catalog:effected:build",
-		"react": "catalog:effected:build"
+		"ink": "catalog:effected:exact",
+		"react": "catalog:effected:exact"
 	},
 	"devDependencies": {
 		"@effect/vitest": "catalog:effected",
 		"@effected/memfs": "catalog:effected",
 		"@effected/plugin": "catalog:effected",
-		"@types/node": "catalog:effected:build",
-		"@types/react": "catalog:effected:build",
-		"typescript": "catalog:effected:build"
+		"@types/node": "catalog:effected",
+		"@types/react": "catalog:effected",
+		"typescript": "catalog:effected"
 	},
 	"engines": {
 		"node": ">=24.11.0"

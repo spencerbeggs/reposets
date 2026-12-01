@@ -77,16 +77,6 @@ export const listHandler = Effect.gen(function* () {
 				: Doc.text(`owner: ${profileOwner(profile).owner}, credentials: ${group.credentials}`, "muted");
 		const owner = profile === undefined ? "(unknown)" : profileOwner(profile).owner;
 
-		const children: Array<Block> = [];
-		if (group.repos.length > 0) {
-			children.push(
-				Doc.list(
-					group.repos.map((repo) => Doc.paragraph(`${owner}/${repo}`)),
-					{ compact: true },
-				),
-			);
-		}
-
 		const assignments: Array<string> = [];
 		for (const [label, names] of [
 			["settings", group.settings],
@@ -101,9 +91,20 @@ export const listHandler = Effect.gen(function* () {
 		if (secrets.length > 0) assignments.push(`secrets: ${secrets.join(", ")}`);
 		const variables = scopeParts(group.variables);
 		if (variables.length > 0) assignments.push(`variables: ${variables.join(", ")}`);
-		if (assignments.length > 0) children.push(Doc.lines(assignments));
 
-		sections.push(Doc.section([`[${groupName}] (`, acts, ")"], children));
+		sections.push(
+			Doc.section(
+				[`[${groupName}] (`, acts, ")"],
+				Doc.concat(
+					group.repos.length > 0 &&
+						Doc.list(
+							group.repos.map((repo) => Doc.paragraph(`${owner}/${repo}`)),
+							{ compact: true },
+						),
+					assignments.length > 0 && Doc.lines(assignments),
+				),
+			),
+		);
 	}
 
 	// One untitled section around the groups, because that is what puts a blank

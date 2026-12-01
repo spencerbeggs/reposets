@@ -2,16 +2,16 @@
 type: Module
 title: workspace
 description: The pnpm+Turbo monorepo root — one package, the effected package build, the source-run bin, dual registry publishing, and the TypeScript 7 native compiler.
-kind: workspace
+x-okfit-kind: workspace
 resource: ../..
 status: draft
 generated:
   by: okfit/claude-code
-  at: 2026-11-21T17:44:22Z
+  at: 2026-12-01T21:39:43Z
 tags: [architecture, dx, deps]
-integrity:
+x-okfit-integrity:
   generated:
-    body: 9c77aa2714d19292
+    body: e91e88a990e08c45
 ---
 
 # workspace
@@ -19,32 +19,35 @@ integrity:
 ## Shape
 
 This is a pnpm workspace orchestrated by Turbo with exactly one package,
-`reposets`, under `package/` (`pnpm-workspace.yaml:1-2`). It carries two
-pnpm `configDependencies` — `@effected/pnpm-plugin-effected` and
-`@savvy-web/pnpm-plugin-silk` — loaded before the workspace resolves rather
+`reposets`, under `package/`. It carries four
+pnpm `configDependencies` — `@effected/pnpm-plugin-effected`,
+`@savvy-web/pnpm-plugin-silk`, `@vitest-agent/pnpm-plugin-vitest-agent` and
+`@okfit/pnpm-plugin-okfit` — loaded before the workspace resolves rather
 than as ordinary dependencies. They supply the catalogs the package
 resolves through: the effected plugin's catalogs for `effect`, every
-`@effect/*` package and every `@effected/*` package, and its
-`catalog:effected:build` for `ink` and `react`, which the CLI loads only
-when a screen or the live view mounts. Because `reposets` is a published
+`@effect/*` package and every `@effected/*` package, the build toolchain, and `ink` and `react`, which the
+CLI loads only when a screen or the live view mounts; the other three
+plugins serve `catalog:silk`, `catalog:vitest-agent` and `catalog:okfit` for
+the root's tooling. Because `reposets` is a published
 CLI, it owns its kit closure: every Effect-family entry in `package/`'s
 `dependencies` is written `catalog:effected:exact`, which packs as a plain
 version, so a kit patch reaches an installed `reposets` only through a
 `reposets` release. `package/__test__/manifest.test.ts` fails on any
 Effect-family dependency spelled otherwise. Dev-only dependencies stay on
 `catalog:effected`, since they never ship. The effected plugin holds the Effect
-family to one exact version (`4.1.5`; its peers catalog gives `~4.1.0`) and
-derives an override pinning `effect` and each `@effect/*` satellite to
-`4.1.5` across the graph, so a
-new Effect minor arrives only with a new plugin release. The whole graph,
-build toolchain included, resolves exactly one `effect`.
+family to one exact version (`4.1.7`; its peers catalog gives `~4.1.0`) and
+serves one `@effected/*><member>` override per family member, which pins only
+the kit's own dependency edges rather than the whole graph, so a new Effect
+minor arrives only with a new plugin release. A dependency outside the kit
+that brought its own `effect` would keep it; today the whole graph, build
+toolchain included, still resolves exactly one `effect`.
 
 ## Vendored reference source
 
 `.repos/config.json` vendors two upstreams as read-only reference source,
 each pinned to what the lockfile installs. `.repos/effect` is pinned to
-`effect@4.1.5` and is the authority for core APIs, `effect/cli` included.
-`.repos/effected` is pinned to the `@effected/pnpm-plugin-effected@0.27.0`
+`effect@4.1.7` and is the authority for core APIs, `effect/cli` included.
+`.repos/effected` is pinned to the `@effected/pnpm-plugin-effected@0.28.0`
 tag. Both are re-pinned whenever the lockfile's `effect` or the effected
 plugin moves.
 
@@ -118,7 +121,7 @@ resolved against its own `tsconfig.json`'s directory, so the root's
 `vitest.setup.ts`, `lib/configs/`) and none of `package/`; `package/src`
 and `package/__test__` are checked by the package's `types:check`, which
 `pnpm run typecheck` runs through Turbo. `effect` resolves to
-`4.1.5` (`pnpm-lock.yaml`; the `@effected/pnpm-plugin-effected` catalog
+`4.1.7` (`pnpm-lock.yaml`; the `@effected/pnpm-plugin-effected` catalog
 pins it exactly), and the root `tsconfig.json`'s `skipLibCheck: true`
 exists solely to route around a declaration file in that release that
 references a DOM-only type (`Transferable`, in `rpc/RpcClient.d.ts`) a
