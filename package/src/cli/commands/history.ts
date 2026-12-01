@@ -366,58 +366,50 @@ export const showHandler = (prefix: string | undefined) =>
 		const outcome = run.outcome ?? "unfinished";
 		const failed = run.error !== null && run.error !== "";
 
-		const body: Array<Block> = [
+		// Grouped by repository, because that is how a reader scans it: "what
+		// happened to this repo" rather than "what happened to secrets".
+		const byRepo = new Map<string, ChangeRecord[]>();
+		for (const change of changes) {
+			const existing = byRepo.get(change.repo);
+			if (existing === undefined) byRepo.set(change.repo, [change]);
+			else existing.push(change);
+		}
+		const dryRun = run.dryRun === 1;
+
+		const body = Doc.concat(
 			Doc.paragraph(
 				Doc.status(Status.core, outcomeStatus(run.outcome ?? "interrupted")),
 				" ",
 				`${formatWhen(run.startedAt)} · ${formatMode(run)} · ${outcome} · ${formatDuration(run)}`,
 			),
-		];
-
-		// Before the changes, because on a failed run this is the answer someone
-		// came for.
-		if (failed) {
-			body.push(Doc.paragraph(Doc.text("error: ", "failure"), run.error ?? ""));
-		}
-
-		if (changes.length === 0) {
-			body.push(Doc.paragraph(failed ? "No resources changed." : "No resources changed (nothing to do)."));
-		} else {
-			// Grouped by repository, because that is how a reader scans it: "what
-			// happened to this repo" rather than "what happened to secrets".
-			const byRepo = new Map<string, ChangeRecord[]>();
-			for (const change of changes) {
-				const existing = byRepo.get(change.repo);
-				if (existing === undefined) byRepo.set(change.repo, [change]);
-				else existing.push(change);
-			}
-
-			const dryRun = run.dryRun === 1;
-			body.push(
-				Doc.list(
-					[...byRepo].map(([repo, records]) =>
-						Doc.section(repo, [
-							Doc.lines(
-								records.map((record) => {
-									const detail = record.detail === undefined || record.detail === null ? "" : ` — ${record.detail}`;
-									// The settings phase is one resource whose kind and name are
-									// both "settings", so naming both reads as a rendering bug.
-									const what = record.kind === record.name ? record.kind : `${record.kind} ${record.name}`;
-									// A dry run stores its actions in the past tense, because the
-									// journal records the decision rather than the write. Rendering
-									// them unqualified states work that never happened — the run
-									// header says `dry-run`, but a reader scanning resource lines is
-									// past it.
-									const action = dryRun ? `would ${wouldForm(record.action)}` : record.action;
-									return [Doc.text(Fmt.pad(action, 18), actionToken(record.action, dryRun)), " ", what, detail];
-								}),
-							),
-						]),
+			// Before the changes, because on a failed run this is the answer someone
+			// came for.
+			failed && Doc.paragraph(Doc.text("error: ", "failure"), run.error ?? ""),
+			changes.length === 0
+				? Doc.paragraph(failed ? "No resources changed." : "No resources changed (nothing to do).")
+				: Doc.list(
+						[...byRepo].map(([repo, records]) =>
+							Doc.section(repo, [
+								Doc.lines(
+									records.map((record) => {
+										const detail = record.detail === undefined || record.detail === null ? "" : ` — ${record.detail}`;
+										// The settings phase is one resource whose kind and name are
+										// both "settings", so naming both reads as a rendering bug.
+										const what = record.kind === record.name ? record.kind : `${record.kind} ${record.name}`;
+										// A dry run stores its actions in the past tense, because the
+										// journal records the decision rather than the write. Rendering
+										// them unqualified states work that never happened — the run
+										// header says `dry-run`, but a reader scanning resource lines is
+										// past it.
+										const action = dryRun ? `would ${wouldForm(record.action)}` : record.action;
+										return [Doc.text(Fmt.pad(action, 18), actionToken(record.action, dryRun)), " ", what, detail];
+									}),
+								),
+							]),
+						),
+						{ compact: true },
 					),
-					{ compact: true },
-				),
-			);
-		}
+		);
 
 		yield* Doc.print([Doc.section(`run ${run.id}`, body)]);
 	});
