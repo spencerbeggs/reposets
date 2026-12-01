@@ -53,11 +53,9 @@ jobs:
           config-dependencies: |
             @effected/pnpm-plugin-effected
             @savvy-web/pnpm-plugin-silk
+            @okfit/pnpm-plugin-okfit
+            @vitest-agent/pnpm-plugin-vitest-agent
           dependencies: |
-            @effected/*
-            @okfit/*
-            @savvy-web/*
-            @vitest-agent/*
             @1password/sdk
             blakejs
           run: |
