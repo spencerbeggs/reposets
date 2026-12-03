@@ -333,6 +333,51 @@ describe("settings phase", () => {
 		expect(out.lines.join("\n")).toContain("org-only");
 	});
 
+	// `allow_forking` can only be changed on an org-owned private repository, and
+	// GitHub answers a 422 for the whole request otherwise. The phase asks the
+	// repository what it is before sending one.
+	describe("a setting GitHub accepts only on a private repository", () => {
+		const withForking = config({
+			settings: { defaults: { has_issues: true, allow_forking: true } },
+			groups: { g: { repos: ["widget"], settings: ["defaults"], credentials: "default" } },
+		} as Partial<Config>);
+
+		const patched = (out: Outcome): unknown =>
+			out.requests.find((call) => call.route === "PATCH /repos/{owner}/{repo}")?.params.data;
+
+		it("is dropped on a public repository, and the report says why", async () => {
+			const out = await runPhase(settingsPhase, context({ config: withForking }), {
+				responses: { "GET /repos/{owner}/{repo}": { private: false, visibility: "public" } },
+			});
+
+			expect(out.result.errors).toHaveLength(0);
+			expect(patched(out)).not.toHaveProperty("allow_forking");
+			expect(out.lines.join("\n")).toContain("org-owned private repositories only; this one is public");
+		});
+
+		it.each(["private", "internal"])("is sent on a %s repository", async (visibility) => {
+			const out = await runPhase(settingsPhase, context({ config: withForking }), {
+				responses: { "GET /repos/{owner}/{repo}": { private: true, visibility } },
+			});
+
+			expect(out.result.errors).toHaveLength(0);
+			expect(patched(out)).toHaveProperty("allow_forking", true);
+		});
+
+		it("records an error when the repository does not say what it is", async () => {
+			// `public` beside `private: true` is no answer; a guess either way
+			// sends the field to a repository that rejects it or withholds it
+			// from one that would take it.
+			const out = await runPhase(settingsPhase, context({ config: withForking }), {
+				responses: { "GET /repos/{owner}/{repo}": { private: true, visibility: "public" } },
+			});
+
+			expect(out.result.errors.map((error) => error.message).join("\n")).toContain(
+				"could not read repository visibility",
+			);
+		});
+	});
+
 	it("strips org-only security_and_analysis fields on a personal account", async () => {
 		const withDelegation = config({
 			settings: {
