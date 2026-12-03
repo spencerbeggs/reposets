@@ -9,8 +9,8 @@ importers:
         specifier: 0.28.4
         version: 0.28.4
       '@okfit/pnpm-plugin-okfit':
-        specifier: 0.1.1
-        version: 0.1.1
+        specifier: 0.1.2
+        version: 0.1.2
       '@savvy-web/pnpm-plugin-silk':
         specifier: 0.57.1
         version: 0.57.1
@@ -27,8 +27,8 @@ packages:
   '@effected/pnpm-plugin-effected@0.28.4':
     resolution: {integrity: sha512-GcLDEXDfBnHKtsuh7B1/BorGQZeUB4PFW5mBh1pzrhY1K39EKAsRZSoSRoLsfwfayjHxE6nLSbvRzGqrQ40Uxw==}
 
-  '@okfit/pnpm-plugin-okfit@0.1.1':
-    resolution: {integrity: sha512-AbWk4EVdbo5o94QRkKnjkbfm77vcDWYx1HM1gWS18yLseNiQQKR4XYsYy/EixmIorO18Nqca8TKs2pNlTx8C5Q==}
+  '@okfit/pnpm-plugin-okfit@0.1.2':
+    resolution: {integrity: sha512-JvlYUBO4GL6VHSveHGDPQ5xxtu4ojch9s4WSAHaEMxFCR4WmZbKLICCNrZWZ8WBbNqic5JSZnz9zn+BxbQRyDQ==}
 
   '@pnpm/exe.android-arm64@12.26.0':
     resolution: {integrity: sha512-OY1jWzRb3IfN1Z5+IyILgc9LW7M0z5PGGnqrSS3g5f28Eu1g1eKEVlS8wtBfpn4isxtmmYD8xCIfwXZNpdvsbw==}
@@ -133,7 +133,7 @@ snapshots:
 
   '@effected/pnpm-plugin-effected@0.28.4': {}
 
-  '@okfit/pnpm-plugin-okfit@0.1.1': {}
+  '@okfit/pnpm-plugin-okfit@0.1.2': {}
 
   '@pnpm/exe.android-arm64@12.26.0':
     optional: true
@@ -293,7 +293,7 @@ catalogs:
       version: 19.3.1
   okfit:
     '@okfit/plugin':
-      specifier: ^0.6.4
+      specifier: ^0.6.5
       version: 0.6.5
   silk:
     '@savvy-web/silk':
@@ -338,7 +338,7 @@ overrides:
   '@effected/*>@effect/vitest': 4.1.7
   '@effected/*>effect': 4.1.7
 
-pnpmfileChecksum: sha256-bd4IHAA6TSKXWIQhHqxvLr9+Nd002BIZsa+RjRkQbnI=
+pnpmfileChecksum: sha256-Wd9lsmQSVfNvtzB/qa4P0BAs+w7b5nkOB4fnjyOs37Q=
 
 importers:
 
