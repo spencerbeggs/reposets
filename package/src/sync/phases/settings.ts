@@ -243,7 +243,7 @@ export const settingsPhase = Effect.gen(function* () {
 			// owner type, so the alternative is a 422 that discards every other
 			// setting in the same request.
 			if (merged.conditional.length > 0) {
-				const repository = yield* read(cache.repoPrivate(ctx.owner, ctx.repo, settingsClient.settings));
+				const repository = yield* read(cache.repoPrivate(ctx.owner, ctx.repo, settingsClient.visibility));
 				if ("failed" in repository) {
 					errors.push({ context: "settings", message: `could not read repository visibility: ${repository.failed}` });
 				} else if (!repository.value) {

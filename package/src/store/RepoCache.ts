@@ -1,4 +1,4 @@
-import type { OwnerType } from "@effected/github";
+import type { OwnerType, RepositoryVisibility } from "@effected/github";
 import type { CacheError } from "@effected/store";
 import { Cache } from "@effected/store";
 import { Context, Duration, Effect, Layer, Schema } from "effect";
@@ -77,17 +77,6 @@ export interface RepoCacheShape {
 	) => Effect.Effect<ReadonlyArray<string>, E | CacheError, R>;
 
 	/**
-	 * Whether the repository is private.
-	 *
-	 * @remarks
-	 * Read only when a settings group uses a field GitHub gates on visibility,
-	 * so a config that never mentions one never pays for it.
-	 *
-	 * Keyed `private:{owner}/{repo}`, tagged `repo`. Held as briefly as
-	 * languages: visibility changes rarely, but a stale `true` would send a
-	 * field GitHub then rejects, which is the failure this exists to avoid.
-	 */
-	/**
 	 * How many workflow files the repository has.
 	 *
 	 * @remarks
@@ -103,10 +92,24 @@ export interface RepoCacheShape {
 		onMiss: Effect.Effect<number, E, R>,
 	) => Effect.Effect<number, E | CacheError, R>;
 
+	/**
+	 * Whether the repository is anything but public.
+	 *
+	 * @remarks
+	 * `onMiss` is `GitHubRepository.visibility`, which fails rather than guess
+	 * when the payload does not say: only `"public"` answers `false`.
+	 *
+	 * Read only when a settings group uses a field GitHub gates on visibility,
+	 * so a config that never mentions one never pays for it.
+	 *
+	 * Keyed `private:{owner}/{repo}`, tagged `repo`. Held as briefly as
+	 * languages: visibility changes rarely, but a stale `true` would send a
+	 * field GitHub then rejects, which is the failure this exists to avoid.
+	 */
 	readonly repoPrivate: <E, R>(
 		owner: string,
 		repo: string,
-		onMiss: Effect.Effect<{ readonly private: boolean }, E, R>,
+		onMiss: Effect.Effect<RepositoryVisibility, E, R>,
 	) => Effect.Effect<boolean, E | CacheError, R>;
 }
 
@@ -162,10 +165,9 @@ export class RepoCache extends Context.Service<RepoCache, RepoCacheShape>()("rep
 			repoPrivate: (owner, repo, onMiss) =>
 				withCache(
 					Cache.through(`private:${owner}/${repo}`, Private, { ttl: LANGUAGES_TTL, tags: ["repo"] })(
-						// Only the flag is cached, never the whole repository payload:
-						// it is large, it changes constantly, and none of the rest is
-						// wanted here.
-						Effect.map(onMiss, (repository) => repository.private),
+						// Only the flag is cached. An internal repository is not public,
+						// and GitHub reports it `private: true`, so it gates as private.
+						Effect.map(onMiss, (visibility) => visibility !== "public"),
 					),
 				),
 		} satisfies RepoCacheShape;

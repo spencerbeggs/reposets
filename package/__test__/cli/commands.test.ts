@@ -882,6 +882,11 @@ describe("exit codes and streams", () => {
 			const stderr = on(outcome.lines, "stderr").join("\n");
 			expect(stderr).toContain(`Could not write: ${file()}`);
 			expect(stderr).not.toContain("ConfigFileWriteError");
+			// The reason is the platform's, read through the atomic-write error that
+			// carries it: the file is already named, so the wrapper's own sentence
+			// would only name it a second time.
+			expect(stderr).toMatch(/Could not write: .+ — PermissionDenied: /);
+			expect(stderr).not.toContain("atomic file write failed");
 			expect(on(outcome.lines, "stdout").join("\n")).not.toContain("Created profile");
 			expect(readFileSync(file(), "utf-8")).toBe(CREDENTIALS);
 		});

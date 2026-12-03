@@ -2,6 +2,7 @@ import type { Cancelled, CliTheme } from "@effected/cli-kit";
 import { CliExit, CliInteractive, CliMessage, Doc, Fmt } from "@effected/cli-kit";
 import type { Screen } from "@effected/cli-kit/ui";
 import { CliUi, Select, TextInput } from "@effected/cli-kit/ui";
+import { AtomicFileWriteError } from "@effected/files";
 import { AppDirs } from "@effected/xdg";
 import { Effect, Option } from "effect";
 import { CliError, Command, Flag } from "effect/cli";
@@ -143,11 +144,22 @@ const refuse = (message: string): Effect.Effect<never, CliError.UserError> =>
  * reported: the handler ends there, without claiming success. Any other save
  * failure still escapes, because it means reposets produced a bad document.
  */
+/**
+ * The platform's reason under a failed save.
+ *
+ * @remarks
+ * A failed write of the file arrives as `@effected/files`' `AtomicFileWriteError`
+ * around the `PlatformError`; a failed creation of the parent directory is the
+ * `PlatformError` itself. The wrapper's own sentence names the file again, and
+ * the failure line already has.
+ */
+const writeFailureReason = (cause: unknown): unknown => (cause instanceof AtomicFileWriteError ? cause.cause : cause);
+
 const saveCredentials = (credentialsFile: ReposetsCredentialsFile["Service"], credentials: Credentials) =>
 	credentialsFile.save(credentials).pipe(
 		Effect.map(Option.some),
 		Effect.catchTag("ConfigFileWriteError", (error) =>
-			CliMessage.failure(`Could not write: ${error.path} — ${Fmt.describe(error.cause)}`).pipe(
+			CliMessage.failure(`Could not write: ${error.path} — ${Fmt.describe(writeFailureReason(error.cause))}`).pipe(
 				Effect.andThen(CliExit.set(1)),
 				Effect.as(Option.none<string>()),
 			),

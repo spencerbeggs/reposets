@@ -62,11 +62,11 @@ There is no `package/src/services/github/` and no `package/src/lib/crypto.ts`. E
 
 ## Build system
 
-`package/` builds with `effected package build` (`@effected/plugin`), no config file. Turbo tasks, with `package/turbo.json` extending the root: `schema:build` (cached, `build` depends on it), `schema:check` (uncached CI gate), `build` → `dist/prod/npm/pkg/` and `dist/prod/github/pkg/` (there is no dev build), `types:check` → `tsc --noEmit`. The bin is `package/src/cli/bin.ts`, which runs source through tsx; the built bin is `dist/prod/npm/pkg/bin/reposets.js`. Both, and dual registry publishing (npm `reposets` and GitHub Packages `@spencerbeggs/reposets`), are detailed in `okf/modules/workspace.md`.
+`package/` builds with `effected package build` (`@effected/plugin`), no config file. Turbo tasks, with `package/turbo.json` extending the root: `schema:build` (cached, `build` depends on it), `schema:check` (uncached CI gate), `build` → `dist/prod/npm/pkg/` and `dist/prod/github/pkg/` (there is no dev build), `types:check` → `effect-tsgo tsc --noEmit` (the compiler with the Effect language service's rules; `package/tsconfig.json` extends the kit's `effect.json` rule profile, and an Effect error fails the typecheck). The bin is `package/src/cli/bin.ts`, which runs source through tsx; the built bin is `dist/prod/npm/pkg/bin/reposets.js`. Both, and dual registry publishing (npm `reposets` and GitHub Packages `@spencerbeggs/reposets`), are detailed in `okf/modules/workspace.md`.
 
 ## TypeScript
 
-TypeScript 7 (the native compiler, invoked as `tsc`), no project references. Target `es2025`, module/resolution `nodenext`, strict, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`. The root `skipLibCheck: true` is a **temporary** workaround: `effect`'s declarations (still true of 4.1.7) reference a DOM-only type (`Transferable` in `rpc/RpcClient.d.ts`) that a Node-only `lib` lacks — remove it once an `effect` release ships without it (`tsc --noEmit --skipLibCheck false` in `package/` shows whether it still does).
+TypeScript 7 (the native compiler, invoked as `tsc`, and as `effect-tsgo tsc` for `package/`'s typecheck), no project references. Target `es2025`, module/resolution `nodenext`, strict, `exactOptionalPropertyTypes`, `verbatimModuleSyntax`. The root `skipLibCheck: true` is a **temporary** workaround: `effect`'s declarations (still true of 4.2.0) reference a DOM-only type (`Transferable` in `rpc/RpcClient.d.ts`) that a Node-only `lib` lacks — remove it once an `effect` release ships without it (`tsc --noEmit --skipLibCheck false` in `package/` shows whether it still does).
 
 ## reposets CLI
 

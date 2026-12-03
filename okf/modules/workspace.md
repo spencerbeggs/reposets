@@ -7,11 +7,11 @@ resource: ../..
 status: draft
 generated:
   by: okfit/claude-code
-  at: 2026-12-01T21:39:43Z
+  at: 2026-12-03T05:55:59Z
 tags: [architecture, dx, deps]
 x-okfit-integrity:
   generated:
-    body: e91e88a990e08c45
+    body: 372fba56ce825c30
 ---
 
 # workspace
@@ -35,19 +35,23 @@ version, so a kit patch reaches an installed `reposets` only through a
 `reposets` release. `package/__test__/manifest.test.ts` fails on any
 Effect-family dependency spelled otherwise. Dev-only dependencies stay on
 `catalog:effected`, since they never ship. The effected plugin holds the Effect
-family to one exact version (`4.1.7`; its peers catalog gives `~4.1.0`) and
+family to one exact version (`4.2.0`; its peers catalog gives `~4.2.0`) and
 serves one `@effected/*><member>` override per family member, which pins only
 the kit's own dependency edges rather than the whole graph, so a new Effect
 minor arrives only with a new plugin release. A dependency outside the kit
-that brought its own `effect` would keep it; today the whole graph, build
-toolchain included, still resolves exactly one `effect`.
+that brought its own `effect` keeps it. `reposets` and everything it ships
+resolve one `effect`, 4.2.0. The root's tooling (silk, okfit, vitest-agent)
+was published on the previous kit release and carries its own `effect` 4.1.7
+closure beside it until each republishes; nothing crosses between the two, and
+`pnpm peers check` reports the kit packages inside those closures as wanting
+4.2 in the meantime.
 
 ## Vendored reference source
 
 `.repos/config.json` vendors two upstreams as read-only reference source,
 each pinned to what the lockfile installs. `.repos/effect` is pinned to
-`effect@4.1.7` and is the authority for core APIs, `effect/cli` included.
-`.repos/effected` is pinned to the `@effected/pnpm-plugin-effected@0.28.0`
+`effect@4.2.0` and is the authority for core APIs, `effect/cli` included.
+`.repos/effected` is pinned to the `@effected/pnpm-plugin-effected@0.29.0`
 tag. Both are re-pinned whenever the lockfile's `effect` or the effected
 plugin moves.
 
@@ -89,7 +93,8 @@ always current before the package that reads it compiles:
 - `build` — depends on `types:check`, plus `schema:build` in the package;
   outputs `dist/prod/**`, which is where `dist/prod/npm/pkg` and
   `dist/prod/github/pkg` land for the two publish targets.
-- `types:check` — `tsc --noEmit`, depending on `^types:check`, cached on
+- `types:check` — `effect-tsgo tsc --noEmit` in `package/` and `tsc --noEmit`
+  at the root, depending on `^types:check`, cached on
   every `.ts`/`.mts`/`.cts` file under `src`, `lib`, and `__test__`.
 - `schema:build` — `effected schema build lib/configs/schemastore.config.ts`,
   cached on `src/schemas/**` and the config file itself, outputting
@@ -110,10 +115,16 @@ respectively.
 
 ## TypeScript
 
-TypeScript 7's native compiler, invoked as plain `tsc` (`types:check`'s
-script). There are no project references: the root `tsconfig.json` extends
-`@savvy-web/silk/tsconfig/node/root.json`, and `package/tsconfig.json`
-extends `@effected/plugin/tsconfig/ecma.json`. Both set
+TypeScript 7's native compiler, invoked as plain `tsc` at the root and as
+`effect-tsgo tsc` for `package/`'s `types:check`: the same compiler with the
+Effect language service's rules (`@effect/tsgo`, which the effected catalog
+serves as an exact pair with `typescript`). There are no project references:
+the root `tsconfig.json` extends `@savvy-web/silk/tsconfig/node/root.json`, and
+`package/tsconfig.json` extends `@effected/plugin/tsconfig/ecma.json` and then
+the kit's rule profile, `@effected/plugin/tsconfig/effect.json`. Under that
+profile an Effect error fails the typecheck, a warning does not, and
+suggestions are hidden from it (`effect-tsgo diagnostics --project
+tsconfig.json` in `package/` lists them). Both set
 `"jsx": "react-jsx"` for the one JSX module,
 `package/src/cli/views/sync-progress.tsx`. Each `include` set is
 resolved against its own `tsconfig.json`'s directory, so the root's
@@ -121,7 +132,7 @@ resolved against its own `tsconfig.json`'s directory, so the root's
 `vitest.setup.ts`, `lib/configs/`) and none of `package/`; `package/src`
 and `package/__test__` are checked by the package's `types:check`, which
 `pnpm run typecheck` runs through Turbo. `effect` resolves to
-`4.1.7` (`pnpm-lock.yaml`; the `@effected/pnpm-plugin-effected` catalog
+`4.2.0` (`pnpm-lock.yaml`; the `@effected/pnpm-plugin-effected` catalog
 pins it exactly), and the root `tsconfig.json`'s `skipLibCheck: true`
 exists solely to route around a declaration file in that release that
 references a DOM-only type (`Transferable`, in `rpc/RpcClient.d.ts`) a
