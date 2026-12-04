@@ -1,5 +1,22 @@
 # reposets
 
+## 4.0.20
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effected/cli-kit | dependency | updated | 0.35.0 | 0.36.0 |
+| @effected/env | dependency | updated | 0.13.0 | 0.14.0 |
+
+[#305][#305]
+
+### Thanks
+
+Thanks to [@spencerbeggs](https://github.com/apps/spencerbeggs) for their contributions!
+
+[#305]: https://github.com/spencerbeggs/reposets/pull/305
+
 ## 4.0.19
 
 ### Bug Fixes
