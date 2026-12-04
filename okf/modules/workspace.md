@@ -7,11 +7,11 @@ resource: ../..
 status: draft
 generated:
   by: okfit/claude-code
-  at: 2026-12-03T05:55:59Z
+  at: 2026-12-04T23:40:12Z
 tags: [architecture, dx, deps]
 x-okfit-integrity:
   generated:
-    body: 372fba56ce825c30
+    body: 47f2d1f1a2e0b660
 ---
 
 # workspace
@@ -142,7 +142,8 @@ ships without them, not as a general escape hatch.
 ## Lint and test
 
 Biome is configured through `@savvy-web/silk/biome`. `pnpm run test` runs
-Vitest with coverage always on, and `vitest.setup.ts`'s global setup runs
+Vitest without coverage (`test:coverage` and `ci:test` pass `--coverage`, and
+the 70/65 thresholds in `vitest.config.ts` fail a coverage run below them), and `vitest.setup.ts`'s global setup runs
 `pnpm turbo run build` before the suite — see
 [test-run-rewrites-schemas](../gotchas/test-run-rewrites-schemas.md) for what
 that side effect does to the committed `schemas/**/*.json` and why it is not a

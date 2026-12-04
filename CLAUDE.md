@@ -26,7 +26,7 @@ pnpm run build         # turbo build: effected package build -> dist/prod (schem
 pnpm run typecheck     # turbo types:check across workspaces — the one that checks package/src and package/__test__
 pnpm run types:check   # tsc --noEmit at the repo root: root-level files only (vitest config, lib/configs), none of package/
 pnpm exec reposets     # run the CLI from current source via tsx (no rebuild; reports v0.0.0)
-pnpm run test          # vitest run; coverage is always on
+pnpm run test          # vitest run, no coverage (test:coverage and ci:test add --coverage)
 pnpm run test:watch
 pnpm run test:coverage
 pnpm run lint          # biome check

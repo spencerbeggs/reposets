@@ -1,3 +1,6 @@
+/**
+ * @module-tag e2e
+ */
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { NodeServices } from "@effect/platform-node";
