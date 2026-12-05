@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { NodeServices } from "@effect/platform-node";
 import { App } from "@effected/app";
 import { ConfigProvider, Effect, Layer, References } from "effect";
+import { HttpClient, HttpClientResponse } from "effect/http";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
 	createHandler,
@@ -60,7 +61,26 @@ const AppLive = App.layer({ namespace: "reposets-cli-test", store: { migrations 
  * and `XDG_*`, the credential resolver and `doctor` for everything else. `extra`
  * adds to it — a service-account token, a credential variable — for one test
  * only. `Invocation` carries only the working directory and version.
+ *
+ * No test touches the network either: `@effected/github` sends every request
+ * through the ambient `HttpClient`, and this one answers each with GitHub's
+ * 401, so `doctor`'s token probe takes its "rejected" path offline.
  */
+const OfflineHttpClient = Layer.succeed(
+	HttpClient.HttpClient,
+	HttpClient.make((request) =>
+		Effect.succeed(
+			HttpClientResponse.fromWeb(
+				request,
+				new Response(JSON.stringify({ message: "Bad credentials" }), {
+					status: 401,
+					headers: { "content-type": "application/json" },
+				}),
+			),
+		),
+	),
+);
+
 const layers = (
 	configFlag: string | undefined,
 	extra: Readonly<Record<string, string>> = {},
@@ -75,7 +95,7 @@ const layers = (
 	return Layer.mergeAll(makeConfigFilesLive(configFlag), CredentialsFilesLive).pipe(
 		Layer.provideMerge(Invocation.layer({ cwd: dir, version: "0.0.0-test" })),
 		Layer.provideMerge(AppLive),
-		Layer.provideMerge(NodeServices.layer),
+		Layer.provideMerge(Layer.mergeAll(NodeServices.layer, OfflineHttpClient)),
 		Layer.provideMerge(ConfigProvider.layer(ConfigProvider.fromEnv({ env }))),
 	) as unknown as Layer.Layer<never, unknown, never>;
 };
@@ -419,6 +439,8 @@ describe("doctor", () => {
 		expect(out).toContain("Credentials: 1 profile");
 		// The variable NAME is an address and is printed.
 		expect(out).toContain("env REPOSETS_DOCTOR_TEST");
+		// The probe goes through the ambient HttpClient, which answers 401.
+		expect(out).toContain("Token [personal]: resolved but REJECTED by GitHub");
 		// Its VALUE is a secret and must not be, on any stream.
 		expect(out).not.toContain(SECRET);
 		expect(JSON.stringify(lines)).not.toContain(SECRET);

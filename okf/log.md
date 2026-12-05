@@ -1,5 +1,10 @@
 # Log
 
+## 2026-12-05
+
+* Updated CliRuntime.main builds the audience environment over App.layerDirs
+* Updated reposets
+
 ## 2026-12-04
 
 * Updated workspace

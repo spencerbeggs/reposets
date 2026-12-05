@@ -3,11 +3,11 @@ type: Decision
 title: CliRuntime.main builds the audience environment over App.layerDirs
 description: The entrypoint runs CliAudience.run under CliRuntime.main with an env block, provides only App.layerDirs and the Invocation at the platform and attaches the databases per command; streams split by purpose, usage exits 64, findings exit 1 through CliExit, a cancelled prompt exits 130, and doctor always exits 0.
 status: stable
-supersedes: cli-runtime-main-builds-the-environment.md
+x-okfit-supersedes: cli-runtime-main-builds-the-environment.md
 tags: [effect, dx, architecture]
 generated:
   by: okfit/claude-code
-  at: 2026-11-08T22:42:54Z
+  at: 2026-12-05T01:53:23Z
 sources:
   - id: cli-index
     resource: ../../package/src/cli/index.ts
@@ -42,9 +42,9 @@ verified:
     at: 2026-11-05T22:56:44Z
   - by: human:spencer
     at: 2026-11-12T02:36:43Z
-integrity:
+x-okfit-integrity:
   generated:
-    body: c6d2b75e0abd14a3
+    body: 7d832b4f3b4a785b
   verified:
     by: human:spencer
     at: 2026-11-12T02:36:43Z
@@ -88,9 +88,11 @@ failure reporting so a layer-build failure renders as one line, and
 `CliExit` is provided fresh.[^cli-index][^effected-cli]
 
 `PlatformLive` is only the XDG directories and the `Invocation` layer over
-`NodeServices.layer` and `NodeCrypto.layerSecureRandom` (Effect 4.1 took
+`NodeServices.layer`, `NodeCrypto.layerSecureRandom` (Effect 4.1 took
 crypto out of `NodeServices`; the journal mints run ids with
-`SecureRandom`). The directories are
+`SecureRandom`) and `FetchHttpClient.layer` (from `@effected/github` 0.37,
+every GitHub layer sends its requests through the ambient `HttpClient`
+rather than the global `fetch`). The directories are
 `App.layerDirs({ namespace: "reposets" })`, the directories half of
 `App.layer` (`AppDirs` over `Xdg`) without the two databases `App.layer`
 always opens. The databases are not on the platform: `StoreLive` and
