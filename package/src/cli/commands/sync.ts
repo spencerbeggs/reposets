@@ -20,6 +20,7 @@ import type { FileSystem, Path, Scope } from "effect";
 import { Console, Effect, Exit, Layer, Option, PubSub } from "effect";
 import { CliError, Command, Flag } from "effect/cli";
 import type { SecureRandom } from "effect/crypto";
+import type { HttpClient } from "effect/http";
 import { danglingReferences } from "../../lib/config-refs.js";
 import { ReposetsConfigFile, ReposetsCredentialsFile } from "../../services/ConfigFiles.js";
 import { CredentialResolver, CredentialResolverLive } from "../../services/CredentialResolver.js";
@@ -192,6 +193,7 @@ export const syncHandler = (input: {
 	| SecureRandom.SecureRandom
 	| FileSystem.FileSystem
 	| Path.Path
+	| HttpClient.HttpClient
 	| Invocation
 	| CliExit
 	| CliTheme

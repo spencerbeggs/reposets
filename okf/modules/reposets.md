@@ -2,16 +2,16 @@
 type: Module
 title: reposets
 description: The one workspace package — CLI, sync engine, phases, and the services that turn a config into GitHub writes.
-kind: package
+x-okfit-kind: package
 resource: ../../package
 status: draft
 generated:
   by: okfit/claude-code
-  at: 2026-11-08T22:42:54Z
+  at: 2026-12-05T01:53:23Z
 tags: [architecture, effect, github]
-integrity:
+x-okfit-integrity:
   generated:
-    body: 9ac4c9e068e89e38
+    body: ba297cb7e5215f46
 ---
 
 # reposets (package)
@@ -58,9 +58,10 @@ load-bearing rather than a style choice:
 1. **Root entrypoint** (`package/src/cli/index.ts`) — `PlatformLive`
    (`App.layerDirs({ namespace: "reposets" })`, which provides `Xdg` and
    `AppDirs`, and the `Invocation` layer over
-   `NodeServices.layer` and `NodeCrypto.layerSecureRandom`, which the
+   `NodeServices.layer`, `NodeCrypto.layerSecureRandom`, which the
    journal mints UUIDv7 run ids with and which `NodeServices` no longer
-   carries) handed to `CliRuntime.main`, which adds
+   carries, and `FetchHttpClient.layer`, the `HttpClient` every
+   `@effected/github` layer sends its requests through) handed to `CliRuntime.main`, which adds
    `CliLogger.layer()` outermost and, from its `env` option, the audience,
    terminal, theme, `CliInteractive` and the colour-aware help formatter,
    plus `ConfigLive` and `CredentialsFilesLive` on the root command, all

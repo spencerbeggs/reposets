@@ -6,6 +6,7 @@ import { CliAudience, CliRuntime, ConfigIssueRenderer, Fmt } from "@effected/cli
 import type { ConfigValidationError } from "@effected/config-file";
 import { Effect, Layer, Predicate } from "effect";
 import { Command } from "effect/cli";
+import { FetchHttpClient } from "effect/http";
 import { CredentialsFilesLive } from "../services/ConfigFiles.js";
 import { Invocation } from "../services/Invocation.js";
 import { CACHE_OPTIONS, STORE_OPTIONS } from "../store/files.js";
@@ -136,8 +137,9 @@ const cli = Command.make("reposets", {}, () => Effect.void).pipe(
 
 /**
  * The platform: Node's services, `SecureRandom` (which `NodeServices` no longer
- * carries; the journal mints run ids with it), the application's directories
- * over them, and the invocation facts.
+ * carries; the journal mints run ids with it), the `HttpClient` every
+ * `@effected/github` layer sends its requests through, the application's
+ * directories over them, and the invocation facts.
  *
  * @remarks
  * `provideMerge` rather than `provide`, because commands require the platform
@@ -149,7 +151,7 @@ const cli = Command.make("reposets", {}, () => Effect.void).pipe(
  * would be shadowed.
  */
 const PlatformLive = Layer.mergeAll(DirsLive, InvocationLive).pipe(
-	Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layerSecureRandom)),
+	Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layerSecureRandom, FetchHttpClient.layer)),
 );
 
 /**
