@@ -1,5 +1,34 @@
 # reposets
 
+## 4.0.27
+
+### Dependencies
+
+| Dependency | Type | Action | From | To |
+| --- | --- | --- | --- | --- |
+| @effected/app | dependency | updated | 0.53.0 | 0.53.1 |
+| @effected/cli-kit | dependency | updated | 0.45.0 | 0.45.1 |
+| @effected/config-file | dependency | updated | 0.47.0 | 0.47.1 |
+| @effected/env | dependency | updated | 0.16.0 | 0.16.1 |
+| @effected/files | dependency | updated | 0.18.0 | 0.18.1 |
+| @effected/github | dependency | updated | 0.47.0 | 0.47.1 |
+| @effected/glob | dependency | updated | 0.28.0 | 0.28.1 |
+| @effected/jsonc | dependency | updated | 0.28.0 | 0.28.1 |
+| @effected/schemastore | dependency | updated | 0.39.0 | 0.39.1 |
+| @effected/store | dependency | updated | 0.28.0 | 0.28.1 |
+| @effected/toml | dependency | updated | 0.26.0 | 0.26.1 |
+| @effected/walker | dependency | updated | 0.41.0 | 0.41.1 |
+| @effected/xdg | dependency | updated | 0.40.0 | 0.40.1 |
+| @effected/yaml | dependency | updated | 0.36.0 | 0.36.1 |
+
+[#325][#325]
+
+### Thanks
+
+Thanks to [@spencerbeggs](https://github.com/apps/spencerbeggs) for their contributions!
+
+[#325]: https://github.com/spencerbeggs/reposets/pull/325
+
 ## 4.0.26
 
 ### Dependencies
